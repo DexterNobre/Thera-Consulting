@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: thera-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: thera
+      POSTGRES_USER: thera_user
+      POSTGRES_PASSWORD: thera_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - thera-network
+
+  adminer:
+    image: adminer:4.8.1
+    container_name: thera-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    networks:
+      - thera-network
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  thera-network:
+    driver: bridge

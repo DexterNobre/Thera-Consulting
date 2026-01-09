@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id                String      @id @default(cuid())
+  nome              String      @db.VarChar(255)
+  categoria         String      @db.VarChar(100)
+  descricao         String      @db.Text
+  preco             Decimal     @db.Decimal(10, 2)
+  quantidade_estoque Int        @default(0)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  
+  // Relacionamentos
+  orderItems        OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  total_pedido Decimal     @db.Decimal(10, 2)
+  status       OrderStatus @default(PENDING)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  
+  // Relacionamentos
+  orderItems   OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String  @id @default(cuid())
+  quantidade Int
+  preco_unitario Decimal @db.Decimal(10, 2) // Preço no momento do pedido
+  
+  // Foreign Keys
+  productId  String
+  orderId    String
+  
+  // Relacionamentos
+  product    Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("order_items")
+}
+
+enum OrderStatus {
+  PENDING   // Pendente - não debita estoque
+  COMPLETED // Concluído - debita estoque
+  CANCELED  // Cancelado - não debita estoque
+}
